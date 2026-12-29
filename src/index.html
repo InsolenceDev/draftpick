@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Draftpick · Compare and merge two drafts</title>
+  <meta name="description" content="Compare two text drafts, switch individual edits and download your merged copy. Runs entirely in your browser.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site">
+    <div class="width flex">
+      <div class="brand"><img src="./mark.svg" width="39" height="39" alt="">Draftpick</div>
+      <div class="privacy"><i data-icon="LockKeyhole"></i>Drafts stay in this tab</div>
+      <a href="https://github.com/InsolenceDev/draftpick" class="source"><i data-icon="CodeXml"></i>Source</a>
+    </div>
+  </header>
+  <main class="width">
+    <div class="intro flex">
+      <div>
+        <div class="heading"><h1 id="review" tabindex="-1">Review changes</h1><span id="example">Example</span></div>
+        <p id="hint">Select a highlighted edit to switch between versions.</p>
+      </div>
+      <div class="actions">
+        <button id="edit"><i data-icon="Pencil"></i>Edit drafts</button>
+        <button id="new" class="primary"><i data-icon="Plus"></i>New comparison</button>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript to compare drafts locally.</noscript>
+    <div class="desk">
+      <section aria-labelledby="changes-title" class="changes">
+        <div class="panelhead flex">
+          <div class="group">
+            <h2 id="changes-title">Edits</h2>
+            <button class="icon" id="prev" aria-label="Previous edit" title="Previous edit"><i data-icon="ChevronUp"></i></button>
+            <button class="icon" id="next" aria-label="Next edit" title="Next edit"><i data-icon="ChevronDown"></i></button>
+          </div>
+          <div class="group">
+            <div class="switch">
+              <button id="none" title="Restore the entire original draft">All original</button>
+              <button id="all" title="Use the entire revised draft">All revised</button>
+            </div>
+            <button id="undo" class="icon" aria-label="Undo" title="Undo"><i data-icon="Undo2"></i></button>
+            <button id="redo" class="icon" aria-label="Redo" title="Redo"><i data-icon="Redo2"></i></button>
+          </div>
+        </div>
+        <div id="paper" class="prose" role="region" aria-label="Selectable edits" tabindex="0" dir="auto"></div>
+        <div class="panelend flex">
+          <div class="summary"><i data-icon="CheckCheck"></i><span id="summary" role="status"></span></div>
+          <label><input type="checkbox" id="spaces">Show spaces</label>
+          <a href="#merged-title" class="jump">View result</a>
+        </div>
+      </section>
+      <section aria-labelledby="merged-title" class="result">
+        <div class="panelhead flex">
+          <h2 id="merged-title" tabindex="-1">Merged draft</h2>
+          <div class="group">
+            <button id="copy"><i data-icon="Copy"></i>Copy</button>
+            <button id="save" class="primary"><i data-icon="Download"></i>Save .txt</button>
+          </div>
+        </div>
+        <div id="output" class="prose" role="region" tabindex="0" aria-label="Merged text" dir="auto"></div>
+        <div class="panelend flex">
+          <span id="count"></span>
+          <label>Save with
+            <select id="ending" aria-label="Save with line endings"><option value="lf">LF</option><option value="crlf">CRLF</option></select>
+          </label>
+          <a href="#review" class="jump">Back to edits</a>
+        </div>
+      </section>
+    </div>
+    <div id="notice" role="status"></div>
+    <textarea id="manual-copy" hidden readonly spellcheck="false" dir="auto" aria-label="Copy merged draft manually" aria-describedby="notice"></textarea>
+  </main>
+  <footer class="width flex">
+    <span><i data-icon="Info"></i>Comparisons are cleared when you reload.</span>
+    <a href="./licenses.txt">Licenses</a>
+  </footer>
+  <dialog id="dialog" aria-labelledby="title">
+    <form id="inputs">
+      <div class="flex">
+        <h2 id="title">Compare drafts</h2>
+        <button type="button" id="close" class="icon" aria-label="Close"><i data-icon="X"></i></button>
+      </div>
+      <p>Paste text or open UTF-8 files up to 128 KiB each. Line endings are normalized.</p>
+      <div class="fields">
+        <div>
+          <div class="flex">
+            <label for="original">Original</label>
+            <button type="button" id="open-original"><i data-icon="FileUp"></i>Open file</button>
+          </div>
+          <input hidden type="file" id="file-original" accept="text/*,.md,.csv,.json,.txt">
+          <textarea id="original" spellcheck="false" dir="auto" autocomplete="off" autofocus placeholder="Paste the earlier version"></textarea>
+        </div>
+        <div>
+          <div class="flex">
+            <label for="revised">Revised</label>
+            <button type="button" id="open-revised"><i data-icon="FileUp"></i>Open file</button>
+          </div>
+          <input hidden type="file" id="file-revised" accept="text/*,.md,.csv,.json,.txt">
+          <textarea id="revised" spellcheck="false" dir="auto" autocomplete="off" placeholder="Paste the updated version"></textarea>
+        </div>
+      </div>
+      <div class="options flex">
+        <label>Compare by<select id="mode"><option value="word">Word</option><option value="line">Line</option></select></label>
+        <button type="button" id="swap"><i data-icon="ArrowRightLeft"></i>Swap drafts</button>
+      </div>
+      <div id="issue" role="alert"></div>
+      <div class="buttons flex">
+        <span>Comparing starts a new review with all edits selected.</span>
+        <div class="actions">
+          <button id="cancel" type="button">Cancel</button>
+          <button class="primary" id="compare" type="submit">Compare</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
